@@ -111,13 +111,5 @@ for ml in `cat ${itoolsdatadir}/fixinc_list`; do
 	    MACRO_LIST="${itoolsdatadir}/macro_list" \
 	    $shell ./fixinc.sh ${subincdir} \
 	    ${isysroot}${SYSTEM_HEADER_DIR} ${OTHER_FIXINCLUDES_DIRS}
-	rm -f ${subincdir}/syslimits.h
-	if [ -f ${subincdir}/limits.h ]; then
-	  mv ${subincdir}/limits.h ${subincdir}/syslimits.h
-	else
-	  cp ${itoolsdatadir}/gsyslimits.h ${subincdir}/syslimits.h
-	fi
   fi
-
-  cp ${itoolsdatadir}/include${multi_dir}/limits.h ${subincdir}/limits.h
 done
