@@ -995,6 +995,8 @@ main (int argc, char **argv)
 	  aixrtl_flag = 0;
 	else if (strcmp (argv[i], "-blazy") == 0)
 	  aixlazy_flag = 1;
+	else if (startswith (argv[i], "--sysroot="))
+	  target_system_root = argv[i] + 10;
 #endif
       }
 
@@ -1197,8 +1199,8 @@ main (int argc, char **argv)
   prefix_from_env ("LIBPATH", &libpath_lib_dirs);
   /* Add to this list also two standard directories where
      AIX loader always searches for libraries.  */
-  add_prefix (&libpath_lib_dirs, "/lib");
-  add_prefix (&libpath_lib_dirs, "/usr/lib");
+  add_prefix (&libpath_lib_dirs, concat (target_system_root, "/lib", NULL));
+  add_prefix (&libpath_lib_dirs, concat (target_system_root, "/usr/lib", NULL));
 #endif
 
   /* Get any options that the upper GCC wants to pass to the sub-GCC.
