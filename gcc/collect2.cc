@@ -2976,6 +2976,17 @@ resolve_lib_name (const char *name)
 	  const char *p = "";
 	  if (!IS_DIR_SEPARATOR (list->prefix[strlen (list->prefix)-1]))
 	    p = "/";
+	  if (name[0] == ':')
+	    {
+	      sprintf (lib_buf, "%s%s%s", list->prefix, p, name + 1);
+	      if (debug) fprintf (stderr, "searching for: %s\n", lib_buf);
+	      if (file_exists (lib_buf))
+		{
+		  if (debug) fprintf (stderr, "found: %s\n", lib_buf);
+		  return (lib_buf);
+		}
+	      continue;
+	    }
 	  for (j = 0; j < 2; j++)
 	    {
 	      sprintf (lib_buf, "%s%slib%s.%s",
@@ -2992,6 +3003,8 @@ resolve_lib_name (const char *name)
     }
   if (debug)
     fprintf (stderr, "not found\n");
+  else if (name[0] == ':')
+    fatal_error (input_location, "library %s not found", name + 1);
   else
     fatal_error (input_location, "library lib%s not found", name);
   return (NULL);
