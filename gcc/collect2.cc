@@ -2718,6 +2718,21 @@ ignore_library (const char *name)
       return 1;
   return 0;
 }
+
+static bool
+is_import_file (const char *name)
+{
+  char magic[2];
+  bool result = false;
+  FILE *f = fopen (name, "rb");
+
+  if (f == NULL)
+    return false;
+  if (fread (magic, 1, sizeof (magic), f) == sizeof (magic))
+    result = magic[0] == '#' && magic[1] == '!';
+  fclose (f);
+  return result;
+}
 #endif /* COLLECT_EXPORT_LIST */
 
 #if defined (HAVE_DECL_LDGETNAME) && !HAVE_DECL_LDGETNAME
@@ -2741,6 +2756,9 @@ scan_prog_file (const char *prog_name, scanpass which_pass,
 #ifdef COLLECT_EXPORT_LIST
   /* We do not need scanning for some standard C libraries.  */
   if (which_pass == PASS_FIRST && ignore_library (prog_name))
+    return;
+
+  if (is_import_file (prog_name))
     return;
 
   /* On AIX we have a loop, because there is not much difference
