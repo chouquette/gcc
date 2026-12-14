@@ -26,17 +26,16 @@
 #       libgcc_s.so -> libgcc_s.so.1     # the symlink
 #
 # aix-soname=svr4:
-#       libgcc_s.so.1(shrXX.o,shrXX.imp) # the SONAME (-G)
-#       libgcc_s.so -> libgcc_s.so.1     # the symlink
+#       libgcc_s.a(shr.o)                # runtime linking (-G)
 SHLIB_EXT_aix = .a
 SHLIB_EXT_both = .so
-SHLIB_EXT_svr4 = .so
+SHLIB_EXT_svr4 = .a
 SHLIB_EXT = $(SHLIB_EXT_$(with_aix_soname))
 SHLIB_SOVERSION = 1
 SHLIB_SONAME = @shlib_base_name@.so.$(SHLIB_SOVERSION)
 SHLIB_LINK = \
-	if test svr4 != $(with_aix_soname) ; then \
-	  $(CC) $(LIBGCC2_CFLAGS) $(LDFLAGS) -shared -Wl,-bnortl -nodefaultlibs \
+	if test svr4 = $(with_aix_soname) ; then rtl='-G' ; else rtl='-bnortl' ; fi ; \
+	  $(CC) $(LIBGCC2_CFLAGS) $(LDFLAGS) -shared -Wl,$$rtl -nodefaultlibs \
 	  -Wl,-bE:@shlib_map_file@ -o shr.o \
 	  @multilib_flags@ @shlib_objs@ -lc \
 	  `case @multilib_dir@ in \
@@ -46,8 +45,7 @@ SHLIB_LINK = \
 	  $(AR_CREATE_FOR_TARGET) tmp-@shlib_base_name@.a shr.o ; \
 	  mv tmp-@shlib_base_name@.a @shlib_base_name@.a ; \
 	  rm -f shr.o ; \
-	fi ; \
-	if test aix != $(with_aix_soname) ; then \
+	if test both = $(with_aix_soname) ; then \
 	  case @multilib_dir@ in *64*) shr='shr_64' ;; *) shr='shr' ;; esac ; \
 	  $(CC) $(LIBGCC2_CFLAGS) $(LDFLAGS) -shared -Wl,-G -nodefaultlibs \
 	  -Wl,-bE:@shlib_map_file@ -o $$shr.o \
@@ -69,11 +67,9 @@ SHLIB_LINK = \
 	fi
 SHLIB_INSTALL = \
 	$(mkinstalldirs) $(DESTDIR)$(slibdir)@shlib_slibdir_qual@; \
-	if test svr4 != $(with_aix_soname) ; then \
-	  $(INSTALL_DATA) @shlib_base_name@.a \
+	$(INSTALL_DATA) @shlib_base_name@.a \
 		  $(DESTDIR)$(slibdir)@shlib_slibdir_qual@/ ; \
-	fi ; \
-	if test aix != $(with_aix_soname) ; then \
+	if test both = $(with_aix_soname) ; then \
 	  $(INSTALL_DATA) $(SHLIB_SONAME) \
 		  $(DESTDIR)$(slibdir)@shlib_slibdir_qual@/ ; \
 	  rm -f $(DESTDIR)$(slibdir)@shlib_slibdir_qual@/@shlib_base_name@.so ; \
